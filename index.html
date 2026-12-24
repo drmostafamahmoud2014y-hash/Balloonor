@@ -191,7 +191,7 @@
 
 <div class="overlay show" id="startOverlay">
   <h1>نفخ البالونة 🎈</h1>
-  <p>فعّل الميكروفون وقول <b>«هوف»</b> طبيعي عشان تنفخ البالونة لحد ما تفرقع بصوت مختلف في كل مستوى من الـ 10 مستويات!</p>
+  <p>فعّل الميكروفون وقول <b>«هوف»</b> طبيعي عشان تسمع صوت النفخ مع كل هوف، ولحد ما تفرقع بصوت مختلف في كل مستوى من الـ 10 مستويات!</p>
   <button class="primaryBtn" onclick="startGame()">ابدأ اللعب</button>
 </div>
 
@@ -275,7 +275,7 @@ function ensureAudio(){
   return audioCtx;
 }
 
-function playHuffSound(progress){
+function playHuffSound(progress, fromMic = false){
   const ac = ensureAudio();
   if (!ac) return;
   const t = ac.currentTime;
@@ -289,8 +289,9 @@ function playHuffSound(progress){
   filter.Q.value = 1.6;
 
   const gain = ac.createGain();
+  const peak = fromMic ? 0.26 : 0.2;
   gain.gain.setValueAtTime(0.001, t);
-  gain.gain.linearRampToValueAtTime(0.18, t + 0.03);
+  gain.gain.linearRampToValueAtTime(peak, t + 0.03);
   gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
 
   src.connect(filter);
@@ -298,6 +299,19 @@ function playHuffSound(progress){
   gain.connect(ac.destination);
   src.start(t);
   src.stop(t + 0.17);
+
+  // تكة خفيفة للتمييز الصوتي مع كل نفخة
+  const clickOsc = ac.createOscillator();
+  const clickGain = ac.createGain();
+  clickOsc.type = 'triangle';
+  clickOsc.frequency.setValueAtTime(880 + levelIdx * 35, t);
+  clickOsc.frequency.exponentialRampToValueAtTime(250, t + 0.025);
+  clickGain.gain.setValueAtTime(fromMic ? 0.09 : 0.07, t);
+  clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+  clickOsc.connect(clickGain);
+  clickGain.connect(ac.destination);
+  clickOsc.start(t);
+  clickOsc.stop(t + 0.032);
 }
 
 function playLevelPopSound(styleIdx){
@@ -410,7 +424,7 @@ function pumpBalloon(fromMic = false){
   const lvl = LEVELS[levelIdx];
   puffs++;
   const ratio = puffs / lvl.targetPuffs;
-  if (!fromMic) playHuffSound(ratio);
+  playHuffSound(ratio, fromMic);
 
   puffBadge.textContent = fromMic ? 'هوف! 🎤' : 'هوف! 💨';
   puffBadge.classList.remove('show');
@@ -441,7 +455,6 @@ function monitorMic(){
   const meterPct = Math.min(100, Math.round((rms / 0.25) * 100));
   micMeterFill.style.width = `${meterPct}%`;
 
-  // تحديث مستوى الضوضاء المحيطة ببطء
   if (!inHuff && rms < noiseFloor * 1.4){
     noiseFloor = noiseFloor * 0.96 + rms * 0.04;
   }
