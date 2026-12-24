@@ -159,7 +159,7 @@
 
 <div id="hud">
   <div class="tag" id="lvlTag">المستوى 1/10: أحمر قرمزي</div>
-  <div class="tag" id="puffsTag">النفخات: 0 / 14</div>
+  <div class="tag" id="puffsTag">النفخات: 0 / 4</div>
   <div class="tag" id="fillTag">الامتلاء: 0%</div>
   <div class="tag" id="popSoundTag">صوت الفرقعة: نمط 1</div>
 </div>
@@ -202,24 +202,31 @@
 </div>
 
 <script>
-const LEVELS = [
-  { name: 'أحمر قرمزي',   color: '#ff3b5c', targetPuffs: 14, popStyle: 0 },
-  { name: 'أزرق سماوي',   color: '#38bdf8', targetPuffs: 16, popStyle: 1 },
-  { name: 'أخضر زمردي',   color: '#22c55e', targetPuffs: 18, popStyle: 2 },
-  { name: 'أصفر شمسي',    color: '#facc15', targetPuffs: 20, popStyle: 3 },
-  { name: 'برتقالي ناري',  color: '#fb923c', targetPuffs: 22, popStyle: 4 },
-  { name: 'بنفسجي ملكي',   color: '#a855f7', targetPuffs: 24, popStyle: 5 },
-  { name: 'وردي فاقع',     color: '#f472b6', targetPuffs: 26, popStyle: 6 },
-  { name: 'فيروزي محيطي',  color: '#14b8a6', targetPuffs: 28, popStyle: 7 },
-  { name: 'ذهبي متوهج',    color: '#eab308', targetPuffs: 30, popStyle: 8 },
-  { name: 'قوس نهائي',     color: '#ef4444', targetPuffs: 32, popStyle: 9 }
+const LEVEL_COLORS = [
+  { name: 'أحمر قرمزي',   color: '#ff3b5c' },
+  { name: 'أزرق سماوي',   color: '#38bdf8' },
+  { name: 'أخضر زمردي',   color: '#22c55e' },
+  { name: 'أصفر شمسي',    color: '#facc15' },
+  { name: 'برتقالي ناري',  color: '#fb923c' },
+  { name: 'بنفسجي ملكي',   color: '#a855f7' },
+  { name: 'وردي فاقع',     color: '#f472b6' },
+  { name: 'فيروزي محيطي',  color: '#14b8a6' },
+  { name: 'ذهبي متوهج',    color: '#eab308' },
+  { name: 'قوس نهائي',     color: '#ef4444' }
 ];
+
+const LEVELS = LEVEL_COLORS.map((lvl, i) => ({
+  name: lvl.name,
+  color: lvl.color,
+  targetPuffs: 4 + i,
+  popStyle: i
+}));
 
 const lvlSelect = document.getElementById('lvlSelect');
 LEVELS.forEach((lvl, i) => {
   const opt = document.createElement('option');
   opt.value = i;
-  opt.textContent = `المستوى ${i + 1}: ${lvl.name}`;
+  opt.textContent = `المستوى ${i + 1}: ${lvl.name} (${lvl.targetPuffs} نفخات)`;
   lvlSelect.appendChild(opt);
 });
 
